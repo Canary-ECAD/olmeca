@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Olmeca\Olmeca.csproj" />
+    <ProjectReference Include="..\..\src\Olmeca.Eplan2026\Olmeca.Eplan2026.csproj" />
+  </ItemGroup>
+</Project>

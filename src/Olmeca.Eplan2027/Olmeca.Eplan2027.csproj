@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Adaptador EPLAN 2027: .NET 8, ensamblados Eplan.EplApi.*Netu.dll.
+         Mismo núcleo netstandard2.0 que el adaptador 2026; solo cambia
+         el runtime y el sufijo de ensamblados. -->
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Olmeca.Eplan2027</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Olmeca\Olmeca.csproj" />
+  </ItemGroup>
+</Project>

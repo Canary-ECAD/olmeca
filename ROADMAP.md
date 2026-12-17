@@ -12,6 +12,26 @@ no dentro de eplan-mcp: el MCP será un consumidor más, junto a Bochica.
 ni solo-net8) para que portar a 2027 sea cambiar el adaptador y recompilar.
 Análisis previo: `ANALISIS.md` en esta carpeta.
 
+## Estado (2026-12-17)
+
+Implementados los cinco sprints en código, un commit por sprint:
+
+- Sprint 1: núcleo, builders Distribution/MotorStarter, plan, Check(),
+  ejemplo y tests. Sin compilar en el pod de desarrollo (no había SDK
+  .NET utilizable); la CI de GitHub compila y testea en cada push.
+- Sprint 2: catálogo, ejecutor con dry_run e idempotencia, adaptador
+  2026 con host real tras EPLAN_2026_REAL. **Sin verificar contra EPLAN
+  real**: falta compilar con las DLL del Bin 2026 y probar en scratch.
+- Sprint 3: PlcIo, Terminals, señalización, selector MAN-0-AUTO,
+  variantes de mando/protección y reglas en Check(). Ejemplo < 30 líneas.
+- Sprint 4: motor de layout (rejilla, columnas, potenciales, referencias
+  cruzadas) como plan comprobable sin EPLAN, con tests de no-solape.
+- Sprint 5: adaptador 2027 net8 sobre el mismo núcleo; sin verificar
+  contra EPLAN 2027 real.
+
+Pendiente de verdad: primera compilación en CI, proyecto de macros con
+las variantes del catálogo, y prueba en EPLAN 2026 real.
+
 ## Principios
 
 - La IA escribe ~1 línea por dispositivo o salida; bucles para repetir
