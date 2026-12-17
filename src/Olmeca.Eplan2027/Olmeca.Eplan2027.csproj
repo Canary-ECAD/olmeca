@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Adaptador EPLAN 2027: .NET 8, ensamblados Eplan.EplApi.*Netu.dll.
-         Mismo núcleo netstandard2.0 que el adaptador 2026; solo cambia
-         el runtime y el sufijo de ensamblados. -->
+    <!-- EPLAN 2027 adapter: .NET 8, Eplan.EplApi.*Netu.dll assemblies.
+         Same netstandard2.0 core as the 2026 adapter; only the runtime
+         and the assembly suffix change. -->
     <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>Olmeca.Eplan2027</RootNamespace>
   </PropertyGroup>

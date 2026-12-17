@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Núcleo sin dependencia de runtime: netstandard2.0 lo consumen
-         .NET Framework 4.8 (EPLAN 2026) y .NET 8 (EPLAN 2027). -->
+    <!-- Runtime-independent core: netstandard2.0 is consumed by
+         .NET Framework 4.8 (EPLAN 2026) and .NET 8 (EPLAN 2027). -->
     <TargetFramework>netstandard2.0</TargetFramework>
     <LangVersion>7.3</LangVersion>
     <RootNamespace>Olmeca</RootNamespace>

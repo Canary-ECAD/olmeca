@@ -5,9 +5,9 @@ using System.Globalization;
 namespace Olmeca
 {
     /// <summary>
-    /// Un proyecto Olmeca. La IA escribe un programa corto contra esta API;
-    /// el framework lo compila a un <see cref="ProjectPlan"/> comprobable
-    /// con <see cref="Check"/> antes de que ningún backend toque EPLAN.
+    /// An Olmeca project. The AI writes a short program against this API;
+    /// the framework compiles it into a <see cref="ProjectPlan"/> that can be validated
+    /// with <see cref="Check"/> before any backend touches EPLAN.
     /// </summary>
     public sealed class Project
     {
@@ -33,7 +33,7 @@ namespace Olmeca
             return page;
         }
 
-        /// <summary>Compila el programa a plan de operaciones.</summary>
+        /// <summary>Compiles the program into an operation plan.</summary>
         public ProjectPlan BuildPlan()
         {
             var plan = new ProjectPlan(Name, Voltage, ControlVoltage);
@@ -42,8 +42,8 @@ namespace Olmeca
         }
 
         /// <summary>
-        /// Validación sin EPLAN: parámetros, duplicados y reglas eléctricas
-        /// básicas. Un error aquí nunca debe llegar a EPLAN.
+        /// Validation without EPLAN: parameters, duplicates and basic
+        /// electrical rules. An error found here must never reach EPLAN.
         /// </summary>
         public IReadOnlyList<PlanIssue> Check()
         {
@@ -51,20 +51,20 @@ namespace Olmeca
             var plan = BuildPlan();
 
             if (Voltage != 230 && Voltage != 400)
-                issues.Add(Err("OLM001", "Tensión de potencia no soportada: " + Voltage + " V (230 o 400)."));
+                issues.Add(Err("OLM001", "Unsupported power voltage: " + Voltage + " V (230 or 400)."));
             if (ControlVoltage != 24 && ControlVoltage != 230)
-                issues.Add(Err("OLM002", "Tensión de mando no soportada: " + ControlVoltage + " V (24 o 230)."));
+                issues.Add(Err("OLM002", "Unsupported control voltage: " + ControlVoltage + " V (24 or 230)."));
 
             var pageNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var page in plan.Pages)
             {
                 if (!pageNames.Add(page.Name))
-                    issues.Add(Err("OLM003", "Página duplicada: " + page.Name));
+                    issues.Add(Err("OLM003", "Duplicate page: " + page.Name));
                 foreach (var device in page.Devices)
                 {
                     if (!tags.Add(device.Tag))
-                        issues.Add(Err("OLM004", "Tag duplicado: " + device.Tag));
+                        issues.Add(Err("OLM004", "Duplicate tag: " + device.Tag));
                     CheckDevice(device, issues);
                 }
             }
@@ -75,7 +75,7 @@ namespace Olmeca
                     CheckEndpoint(conn.Source, tags, issues);
                     CheckEndpoint(conn.Target, tags, issues);
                     if (string.IsNullOrEmpty(conn.Potential))
-                        issues.Add(Warn("OLM005", "Conexión sin potencial: " + conn.Source + " -> " + conn.Target));
+                        issues.Add(Warn("OLM005", "Connection without potential: " + conn.Source + " -> " + conn.Target));
                 }
 
             CheckElectrical(plan, issues);
@@ -83,13 +83,13 @@ namespace Olmeca
             return issues;
         }
 
-        /// <summary>Lanza si Check() encuentra errores.</summary>
+        /// <summary>Throws if Check() finds errors.</summary>
         public ProjectPlan EnsureValid()
         {
             var issues = Check();
             foreach (var issue in issues)
                 if (issue.Severity == IssueSeverity.Error)
-                    throw new InvalidOperationException("Plan no válido: " + issue);
+                    throw new InvalidOperationException("Invalid plan: " + issue);
             return BuildPlan();
         }
 
@@ -97,33 +97,33 @@ namespace Olmeca
         {
             double kw, amps;
             if (TryGet(device, "kw", out kw) && kw <= 0)
-                issues.Add(Err("OLM010", device.Tag + ": potencia debe ser > 0 kW."));
+                issues.Add(Err("OLM010", device.Tag + ": power must be > 0 kW."));
             if (TryGet(device, "amps", out amps) && amps <= 0)
-                issues.Add(Err("OLM011", device.Tag + ": intensidad debe ser > 0 A."));
+                issues.Add(Err("OLM011", device.Tag + ": current must be > 0 A."));
         }
 
         private static void CheckEndpoint(string endpoint, HashSet<string> tags, List<PlanIssue> issues)
         {
             var tag = endpoint.Split(':')[0];
             if (!tags.Contains(tag))
-                issues.Add(Err("OLM006", "Conexión a dispositivo inexistente: " + endpoint));
+                issues.Add(Err("OLM006", "Connection to missing device: " + endpoint));
         }
 
-        // Reglas eléctricas básicas (Sprint 3 las amplía).
+        // Basic electrical rules (extended in Sprint 3).
         private static void CheckElectrical(ProjectPlan plan, List<PlanIssue> issues)
         {
             foreach (var page in plan.Pages)
                 foreach (var device in page.Devices)
                 {
                     double setting, rated;
-                    // El ajuste de protección debe acompañar a la In del motor.
+                    // The protection setting must track the motor rated current.
                     if (TryGet(device, "setting_a", out setting) &&
                         TryGet(device, "rated_a", out rated) && rated > 0)
                     {
                         var ratio = setting / rated;
                         if (ratio < 0.8 || ratio > 1.25)
-                            issues.Add(Err("OLM020", device.Tag + ": ajuste de protección " +
-                                Fmt(setting) + " A incoherente con In " + Fmt(rated) + " A."));
+                            issues.Add(Err("OLM020", device.Tag +  : protection setting " +
+                                Fmt(setting) + " A inconsistent with rated current " + Fmt(rated) + " A."));
                     }
                     double cable, amps;
                     if (TryGet(device, "cable_mm2", out cable) &&
@@ -131,13 +131,13 @@ namespace Olmeca
                     {
                         var min = MinCableMm2(amps);
                         if (cable < min)
-                            issues.Add(Err("OLM021", device.Tag + ": cable " + Fmt(cable) +
-                                " mm2 insuficiente para " + Fmt(amps) + " A (mínimo orientativo " + Fmt(min) + " mm2)."));
+                            issues.Add(Err("OLM021", device.Tag +  : cable " + Fmt(cable) +
+                                " mm2 is undersized for " + Fmt(amps) + " A (guideline minimum " + Fmt(min) + " mm2)."));
                     }
                 }
         }
 
-        // Direcciones PLC y bornas: duplicar es error, siempre.
+        // PLC addresses and terminals: a duplicate is always an error.
         private static void CheckAddresses(ProjectPlan plan, List<PlanIssue> issues)
         {
             var addresses = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -149,17 +149,17 @@ namespace Olmeca
                     if (device.Properties.TryGetValue("plc_address", out value))
                     {
                         if (!addresses.Add(value))
-                            issues.Add(Err("OLM030", "Dirección PLC duplicada: " + value));
+                            issues.Add(Err("OLM030", "Duplicate PLC address: " + value));
                         if (value.Length < 2 || "IQ".IndexOf(value[0]) < 0)
-                            issues.Add(Warn("OLM031", "Dirección PLC dudosa: " + value));
+                            issues.Add(Warn("OLM031", "Suspicious PLC address: " + value));
                     }
                     if (device.Properties.TryGetValue("terminal", out value) &&
                         !terminals.Add(value))
-                        issues.Add(Err("OLM032", "Borna duplicada: " + value));
+                        issues.Add(Err("OLM032", "Duplicate terminal: " + value));
                 }
         }
 
-        /// <summary>Sección mínima orientativa (Cu, PVC, método B2 aprox.).</summary>
+        /// <summary>Guideline minimum cross-section (Cu, PVC, approx. method B2).</summary>
         public static double MinCableMm2(double amps)
         {
             if (amps <= 13) return 1.5;

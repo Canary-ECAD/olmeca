@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Olmeca.Execution
 {
-    /// <summary>Entrada del catálogo: qué macro toca a un builder.</summary>
+    /// <summary>Catalog entry: which macro a builder maps to.</summary>
     public sealed class MacroCatalogEntry
     {
         public MacroCatalogEntry(string builder, OperationKind kind, string filePattern)
@@ -16,7 +16,7 @@ namespace Olmeca.Execution
         public string Builder { get; private set; }
         public OperationKind Kind { get; private set; }
 
-        /// <summary>Ruta con {variant} sustituible, p. ej. "$(MD_MACROS)\Olmeca\MOTOR_STARTER.ema".</summary>
+        /// <summary>Path with a substitutable {variant}, e.g. "$(MD_MACROS)\Olmeca\MOTOR_STARTER.ema".</summary>
         public string FilePattern { get; private set; }
 
         public string FileFor(int variant)
@@ -26,9 +26,9 @@ namespace Olmeca.Execution
     }
 
     /// <summary>
-    /// Catálogo mínimo builder → macro. Sin catálogo no hay builder:
-    /// los nombres de archivo son el contrato con el proyecto de macros
-    /// del usuario; se pueden sustituir por los suyos.
+    /// Minimal builder-to-macro catalog. No catalog, no builder:
+    /// the file names are the contract with the user's macro
+    /// project; they can be replaced with the user's own.
     /// </summary>
     public sealed class MacroCatalog
     {
@@ -63,10 +63,10 @@ namespace Olmeca.Execution
     }
 
     /// <summary>
-    /// Lo que un backend necesita del anfitrión EPLAN. El adaptador real
-    /// (Olmeca.Eplan2026) lo implementa con HEServices.Insert; los tests
-    /// usan <see cref="InMemoryMacroHost"/>. Firmas verificadas en la
-    /// documentación 2026: Insert.WindowMacro(string, int, Page, PointD,
+    /// What a backend needs from the EPLAN host. The real adapter
+    /// (Olmeca.Eplan2026) implements it with HEServices.Insert; tests
+    /// use <see cref="InMemoryMacroHost"/>. Signatures verified against the
+    /// 2026 documentation: Insert.WindowMacro(string, int, Page, PointD,
     /// MoveKind), Insert.PageMacro(string, Page, Project, bool),
     /// Insert.SymbolMacro(string, int, Page, PointD, MoveKind).
     /// </summary>
@@ -80,7 +80,7 @@ namespace Olmeca.Execution
         void InsertSymbolMacro(string file, int variant, string pageName, double xMm, double yMm);
     }
 
-    /// <summary>Resultado de ejecutar (o simular) un plan.</summary>
+    /// <summary>Result of executing (or simulating) a plan.</summary>
     public sealed class ExecutionReport
     {
         public ExecutionReport(bool dryRun)
@@ -96,10 +96,10 @@ namespace Olmeca.Execution
     }
 
     /// <summary>
-    /// Ejecuta un plan contra un host. En dry_run no toca el host: solo
-    /// describe lo que haría (así lo enseña el script host de eplan-mcp
-    /// antes del write gate). Regenerar no duplica: las operaciones con
-    /// estructura ya presente se saltan.
+    /// Executes a plan against a host. In dry_run it does not touch the host: it only
+    /// describes what it would do (that is how the eplan-mcp script host shows it
+    /// before the write gate). Regenerating does not duplicate: operations whose
+    /// structure already exists are skipped.
     /// </summary>
     public sealed class MacroPlanExecutor
     {
@@ -126,24 +126,24 @@ namespace Olmeca.Execution
                     MacroCatalogEntry entry;
                     if (!_catalog.TryGet(op.Builder, out entry))
                         throw new InvalidOperationException(
-                            "Sin macro en catálogo para el builder " + op.Builder + ".");
+                            "No catalog macro for builder " + op.Builder + ".");
 
                     var file = entry.FileFor(op.Variant);
-                    var label = op.Kind + " " + file + " variante " + op.Variant +
-                                " en página " + page.Name +
+                    var label = op.Kind + " " + file + " variant " + op.Variant +
+                                " on page " + page.Name +
                                 (op.Structure != null ? " (" + op.Structure + ")" : "");
 
                     if (!dryRun && op.Structure != null && host.StructureExists(op.Structure))
                     {
-                        report.Skipped.Add(label + " — ya existe, no se duplica");
+                        report.Skipped.Add(label + " — already exists, not duplicated");
                         continue;
                     }
 
                     report.Actions.Add(label);
                     if (!dryRun)
                     {
-                        // Colocación por defecto: columnas de 80 mm. El
-                        // layout fino es del Sprint 4 o de la propia macro.
+                        // Default placement: 80 mm columns. Fine
+                        // layout belongs to Sprint 4 or to the macro itself.
                         var x = 20 + slot * 80;
                         switch (entry.Kind)
                         {
@@ -158,7 +158,7 @@ namespace Olmeca.Execution
                                 break;
                             default:
                                 throw new InvalidOperationException(
-                                    "El backend de macros no ejecuta " + entry.Kind + ".");
+                                    "The macro backend cannot execute " + entry.Kind + ".");
                         }
                     }
                     slot++;
@@ -169,7 +169,7 @@ namespace Olmeca.Execution
         }
     }
 
-    /// <summary>Host en memoria para tests y dry_run sin EPLAN.</summary>
+    /// <summary>In-memory host for tests and dry_run without EPLAN.</summary>
     public sealed class InMemoryMacroHost : IEplanMacroHost
     {
         public InMemoryMacroHost()
@@ -196,7 +196,7 @@ namespace Olmeca.Execution
 
         public void InsertPageMacro(string file, string insertAfterPageName)
         {
-            Insertions.Add("PageMacro " + file + " tras " + (insertAfterPageName ?? "(inicio)"));
+            Insertions.Add("PageMacro " + file + " after " + (insertAfterPageName ?? "(start)"));
         }
 
         public void InsertSymbolMacro(string file, int variant, string pageName, double xMm, double yMm)

@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace Olmeca
 {
-    /// <summary>Una señal de PLC con su dirección y texto de función.</summary>
+    /// <summary>A PLC signal with its address and function text.</summary>
     public sealed class PlcSignal
     {
         public PlcSignal(string address, string text)
@@ -19,8 +19,8 @@ namespace Olmeca
     public sealed partial class Page
     {
         /// <summary>
-        /// Tarjeta de E/S de PLC con sus canales. Las direcciones se
-        /// comprueban en Check(): duplicar una dirección es error.
+        /// PLC I/O card with its channels. Addresses are
+        /// validated in Check(): a duplicate address is an error.
         /// </summary>
         public Page PlcIo(string cardTag, string kind, IEnumerable<PlcSignal> signals)
         {
@@ -42,8 +42,8 @@ namespace Olmeca
         }
 
         /// <summary>
-        /// Bornero de campo numerado: count bornas desde start, con
-        /// sección. Duplicar número de borna es error en Check().
+        /// Numbered field terminal strip: count terminals from start, with
+        /// a cross-section. A duplicate terminal number is an error in Check().
         /// </summary>
         public Page Terminals(string stripTag, int count, double cableMm2 = 2.5, int start = 1)
         {
@@ -65,7 +65,7 @@ namespace Olmeca
             return this;
         }
 
-        /// <summary>Pilotos de señalización en puerta: marcha, fallo, tensión.</summary>
+        /// <summary>Door signalling lamps: running, fault, power.</summary>
         public Page Signalling(bool running = true, bool fault = true, bool power = true)
         {
             if (power) Add("-H0", "lamp_power");
@@ -80,7 +80,7 @@ namespace Olmeca
             return this;
         }
 
-        /// <summary>Selector MAN-0-AUTO con pulsadores y seta de emergencia.</summary>
+        /// <summary>MAN-0-AUTO selector with pushbuttons and emergency stop.</summary>
         public Page SelectorMan0Auto(string tag = "-S1", bool emergencyStop = true)
         {
             Add(tag, "selector_man_0_auto");

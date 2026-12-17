@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Olmeca
 {
-    /// <summary>Un dispositivo del plan: tag, tipo y parámetros tipados.</summary>
+    /// <summary>A plan device: tag, kind and typed parameters.</summary>
     public sealed class DevicePlan
     {
         public DevicePlan(string tag, string kind)
@@ -19,12 +19,12 @@ namespace Olmeca
         public string PartNumber { get; set; }
         public IDictionary<string, string> Properties { get; private set; }
 
-        // Tamaño para el motor de layout (Sprint 4), en mm de página.
+        // Size for the layout engine (Sprint 4), in page mm.
         public double WidthMm { get; set; }
         public double HeightMm { get; set; }
     }
 
-    /// <summary>Una conexión lógica entre dos bornes, con su potencial.</summary>
+    /// <summary>A logical connection between two terminals, with its potential.</summary>
     public sealed class ConnectionPlan
     {
         public ConnectionPlan(string source, string target, string potential)
@@ -40,9 +40,9 @@ namespace Olmeca
     }
 
     /// <summary>
-    /// Una operación ejecutable del plan. El backend de macros (Sprint 2)
-    /// la traduce a HEServices.Insert; el de símbolo a símbolo (Sprint 4)
-    /// a Function.Create. El plan no sabe nada de EPLAN.
+    /// An executable plan operation. The macro backend (Sprint 2)
+    /// translates it to HEServices.Insert; the symbol-by-symbol backend (Sprint 4)
+    /// to Function.Create. The plan knows nothing about EPLAN.
     /// </summary>
     public sealed class OperationPlan
     {
@@ -56,12 +56,12 @@ namespace Olmeca
 
         public OperationKind Kind { get; private set; }
         public string Builder { get; private set; }  // "MotorStarter", "Distribution"...
-        public int Variant { get; private set; }     // índice de variante de macro (0-based)
+        public int Variant { get; private set; }     // macro variant index (0-based)
         public string Structure { get; set; }        // "=MOTOR1+CAB"
         public IDictionary<string, string> Parameters { get; private set; }
     }
 
-    /// <summary>Una página del plan con sus dispositivos y operaciones.</summary>
+    /// <summary>A plan page with its devices and operations.</summary>
     public sealed class PagePlan
     {
         public PagePlan(string name, PageRole role)
@@ -80,7 +80,7 @@ namespace Olmeca
         public IList<OperationPlan> Operations { get; private set; }
     }
 
-    /// <summary>El plan completo: lo que se enseña en dry_run y se ejecuta.</summary>
+    /// <summary>The full plan: what dry_run shows and what gets executed.</summary>
     public sealed class ProjectPlan
     {
         public ProjectPlan(string name, int voltage, int controlVoltage)
@@ -107,7 +107,7 @@ namespace Olmeca
         }
     }
 
-    /// <summary>Un problema detectado por Check(), antes de tocar EPLAN.</summary>
+    /// <summary>An issue found by Check(), before touching EPLAN.</summary>
     public sealed class PlanIssue
     {
         public PlanIssue(IssueSeverity severity, string code, string message)

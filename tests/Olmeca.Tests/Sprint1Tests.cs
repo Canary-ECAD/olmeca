@@ -9,15 +9,15 @@ namespace Olmeca.Tests
         private static Project Example()
         {
             var p = new Project("SmartPanel", voltage: 400, controlVoltage: 24);
-            p.Page("Alimentacion", PageRole.PowerDistribution).Distribution(amps: 63, lines: 2, powerMeter: true);
-            var motores = new[]
+            p.Page("Power", PageRole.PowerDistribution).Distribution(amps: 63, lines: 2, powerMeter: true);
+            var motors = new[]
             {
                 (1, 0.75, 1.9, StartKind.Direct),
                 (2, 5.5, 11.5, StartKind.StarDelta),
                 (3, 7.5, 15.2, StartKind.Vfd),
                 (4, 2.2, 5.0, StartKind.Reversing)
             };
-            foreach (var m in motores)
+            foreach (var m in motors)
                 p.Page("Motor " + m.Item1, PageRole.MotorOutput)
                  .MotorStarter(m.Item1, kw: m.Item2, amps: m.Item3, start: m.Item4);
             return p;

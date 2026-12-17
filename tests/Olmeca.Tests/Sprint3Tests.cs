@@ -12,7 +12,7 @@ namespace Olmeca.Tests
             var p = new Project("X");
             p.Page("PLC", PageRole.PlcIo).PlcIo("-A2", "plc_di16", new[]
             {
-                new PlcSignal("I0.0", "Marcha"), new PlcSignal("I0.1", "Paro")
+                new PlcSignal("I0.0", "Run"), new PlcSignal("I0.1", "Stop")
             });
             var plan = p.EnsureValid();
             Assert.Equal(2, plan.Pages[0].Devices.Count(d => d.Kind == "plc_channel"));
@@ -50,7 +50,7 @@ namespace Olmeca.Tests
         public void SelectorAndSignallingBuild()
         {
             var p = new Project("X");
-            p.Page("Puerta").SelectorMan0Auto().Signalling();
+            p.Page("Door").SelectorMan0Auto().Signalling();
             var kinds = p.EnsureValid().Pages[0].Devices.Select(d => d.Kind).ToList();
             Assert.Contains("selector_man_0_auto", kinds);
             Assert.Contains("emergency_stop", kinds);

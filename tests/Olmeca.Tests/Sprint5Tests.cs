@@ -19,14 +19,14 @@ namespace Olmeca.Tests
         [Fact]
         public void SameCorePlanRunsThrough2027Executor()
         {
-            // El mismo ejemplo del Sprint 3, sin tocar el núcleo.
+            // The same Sprint 3 example, without touching the core.
             var p = new Project("SmartPanel", voltage: 400, controlVoltage: 24);
-            p.Page("Alimentacion", PageRole.PowerDistribution).Distribution(amps: 63, lines: 2, powerMeter: true);
+            p.Page("Power", PageRole.PowerDistribution).Distribution(amps: 63, lines: 2, powerMeter: true);
             p.Page("Motor 1", PageRole.MotorOutput)
              .MotorStarter(1, kw: 5.5, amps: 11.5, start: StartKind.StarDelta);
             p.Page("PLC", PageRole.PlcIo)
-             .PlcIo("-A2", "plc_di16", new[] { new PlcSignal("I0.0", "Marcha") });
-            p.Page("Borneros", PageRole.Terminals).Terminals("-X1", count: 24);
+             .PlcIo("-A2", "plc_di16", new[] { new PlcSignal("I0.0", "Run") });
+            p.Page("Terminals", PageRole.Terminals).Terminals("-X1", count: 24);
 
             var host = new InMemoryMacroHost();
             var report = Eplan2027Info.CreateExecutor().Execute(p.EnsureValid(), host);

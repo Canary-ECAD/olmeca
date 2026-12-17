@@ -1,15 +1,15 @@
 namespace Olmeca
 {
-    /// <summary>Tipo de arranque de una salida de motor.</summary>
+    /// <summary>Motor output start type.</summary>
     public enum StartKind
     {
-        Direct = 0,     // directo
-        Reversing = 1,  // inversión de giro
-        StarDelta = 2,  // estrella-triángulo
-        Vfd = 3         // variador de frecuencia
+        Direct = 0,     // direct-on-line
+        Reversing = 1,  // reversing
+        StarDelta = 2,  // star-delta
+        Vfd = 3         // variable-frequency drive
     }
 
-    /// <summary>Cómo se manda una salida.</summary>
+    /// <summary>How an output is controlled.</summary>
     public enum ControlKind
     {
         Plc = 0,
@@ -17,14 +17,14 @@ namespace Olmeca
         SelectorMan0Auto = 2
     }
 
-    /// <summary>Protección de una salida de motor.</summary>
+    /// <summary>Motor output protection.</summary>
     public enum ProtectionKind
     {
-        MotorBreaker = 0,      // guardamotor
-        FusesAndThermal = 1    // fusibles + relé térmico
+        MotorBreaker = 0,      // motor protection breaker
+        FusesAndThermal = 1    // fuses + thermal relay
     }
 
-    /// <summary>Rol de una página dentro del proyecto.</summary>
+    /// <summary>Role of a page inside the project.</summary>
     public enum PageRole
     {
         Schematic = 0,
@@ -35,14 +35,14 @@ namespace Olmeca
         PanelLayout = 5
     }
 
-    /// <summary>Severidad de un problema detectado por Check().</summary>
+    /// <summary>Severity of an issue found by Check().</summary>
     public enum IssueSeverity
     {
         Warning = 0,
         Error = 1
     }
 
-    /// <summary>Tipo de operación del plan.</summary>
+    /// <summary>Plan operation kind.</summary>
     public enum OperationKind
     {
         InsertWindowMacro = 0,

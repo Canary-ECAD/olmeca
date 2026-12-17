@@ -3,28 +3,28 @@ using Olmeca.Execution;
 
 namespace Olmeca.Eplan2026
 {
-    /// <summary>Datos del adaptador 2026, sin tocar la API.</summary>
+    /// <summary>2026 adapter facts, without touching the API.</summary>
     public static class Eplan2026Info
     {
         public const string EplanVersion = "2026";
-        public const string Runtime = ".NET Framework 4.8 (script host netfx de eplan-mcp)";
+        public const string Runtime = ".NET Framework 4.8 (eplan-mcp netfx script host)";
 
-        // En 2026 los ensamblados gestionados son Eplan.EplApi.*u.dll.
-        // En 2027 son *Netu.dll (ver Olmeca.Eplan2027).
+        // In 2026 the managed assemblies are Eplan.EplApi.*u.dll.
+        // In 2027 they are *Netu.dll (see Olmeca.Eplan2027).
         public const string AssemblySuffix = "u.dll";
     }
 
 #if EPLAN_2026_REAL
     // ------------------------------------------------------------------
-    // Adaptador real contra EPLAN 2026. NO VERIFICADO EN VIVO: en el pod
-    // no hay EPLAN ni sus DLL. Solo compila definiendo EPLAN_2026_REAL y
-    // referenciando Eplan.EplApi.DataModelu.dll / HEServicesu.dll del
-    // Bin de EPLAN 2026. Firmas verificadas en la documentación 2026
-    // scrapeada (Api/Asm/Insert): WindowMacro(string, int, Page, PointD,
-    // MoveKind) -> StorableObject[]; PageMacro(string, Page, Project,
-    // bool); SymbolMacro(string, int, Page, PointD, MoveKind).
-    // La resolución de páginas/estructuras la aporta el anfitrión
-    // (script host de eplan-mcp), que ya sabe leer el proyecto.
+    // Real adapter against EPLAN 2026. NOT VERIFIED LIVE: the dev
+    // environment has no EPLAN and none of its DLLs. It only compiles with
+    // EPLAN_2026_REAL defined and references to Eplan.EplApi.DataModelu.dll /
+    // HEServicesu.dll from the EPLAN 2026 Bin. Signatures verified against the
+    // scraped 2026 documentation (Api/Asm/Insert): WindowMacro(string, int,
+    // Page, PointD, MoveKind) -> StorableObject[]; PageMacro(string, Page,
+    // Project, bool); SymbolMacro(string, int, Page, PointD, MoveKind).
+    // Page/structure resolution is supplied by the host
+    // (the eplan-mcp script host), which already knows how to read the project.
     // ------------------------------------------------------------------
     using Eplan.EplApi.Base;      // PointD
     using Eplan.EplApi.DataModel; // Project, Page
@@ -54,9 +54,9 @@ namespace Olmeca.Eplan2026
         {
             if (_pageByName(pageName) == null)
                 throw new InvalidOperationException(
-                    "La página " + pageName + " no existe; créala antes o " +
-                    "aporta un resolvedor que la cree. Olmeca no inventa " +
-                    "formatos de hoja ni cajetines: son del usuario.");
+                    "Page " + pageName + " does not exist; create it first or " +
+                    "supply a resolver that creates it. Olmeca does not invent " +
+                    "sheet formats or title blocks: those belong to the user.");
         }
 
         public bool StructureExists(string structure)
@@ -86,7 +86,7 @@ namespace Olmeca.Eplan2026
         {
             var page = _pageByName(pageName);
             if (page == null)
-                throw new InvalidOperationException("Página no encontrada: " + pageName);
+                throw new InvalidOperationException("Page not found: " + pageName);
             return page;
         }
     }

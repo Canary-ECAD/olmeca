@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Olmeca.Layout
 {
-    /// <summary>Un dispositivo colocado: posición y tamaño en mm de página.</summary>
+    /// <summary>A placed device: position and size in page mm.</summary>
     public sealed class Placement
     {
         public Placement(string tag, string pageName, double x, double y, double width, double height, int column)
@@ -25,8 +25,8 @@ namespace Olmeca.Layout
         public double Height { get; private set; }
         public int Column { get; private set; }
 
-        /// <summary>X del eje de conexión: los bornes de una columna comparten X
-        /// para que EPLAN provoque la conexión por alineación (autoconnect).</summary>
+        /// <summary>Connection-axis X: terminals in one column share X
+        /// so EPLAN creates the connection by alignment (autoconnect).</summary>
         public double ConnectionX { get { return X + Width / 2; } }
 
         public bool Overlaps(Placement other)
@@ -37,7 +37,7 @@ namespace Olmeca.Layout
         }
     }
 
-    /// <summary>Referencia cruzada: dónde vive cada dispositivo.</summary>
+    /// <summary>Cross-reference: where each device lives.</summary>
     public sealed class CrossReference
     {
         public CrossReference(string tag, string pageName, int column)
@@ -57,7 +57,7 @@ namespace Olmeca.Layout
         }
     }
 
-    /// <summary>Opciones de rejilla. Por defecto, página A3 apaisada útil.</summary>
+    /// <summary>Grid options. Default: usable A3 landscape page.</summary>
     public sealed class LayoutOptions
     {
         public double PageWidthMm = 400;
@@ -68,13 +68,13 @@ namespace Olmeca.Layout
     }
 
     /// <summary>
-    /// Motor de layout símbolo a símbolo: coloca los dispositivos de cada
-    /// página en columnas sobre una rejilla, sin solapes, con el eje de
-    /// conexión alineado por columna. Es un plan de colocación comprobable
-    /// sin EPLAN; el backend lo traduce a Function.Create(Page,
-    /// SymbolVariant, PointD, PointD) — firma verificada en la doc 2026.
-    /// Las conexiones no se dibujan: se provocan por alineación y
-    /// regeneración en EPLAN.
+    /// Symbol-by-symbol layout engine: places each page's devices
+    /// in grid columns, without overlaps, with the connection axis
+    /// aligned per column. It is a placement plan that can be checked
+    /// without EPLAN; the backend translates it to Function.Create(Page,
+    /// SymbolVariant, PointD, PointD) — signature verified in the 2026 docs.
+    /// Connections are not drawn: they are provoked by alignment and
+    /// regeneration in EPLAN.
     /// </summary>
     public sealed class LayoutEngine
     {
@@ -104,7 +104,7 @@ namespace Olmeca.Layout
                 var w = Math.Max(device.WidthMm, 10);
                 var h = Math.Max(device.HeightMm, 10);
 
-                // ¿Cabe en la columna actual? Si no, columna nueva.
+                // Fits in the current column? If not, new column.
                 if (y + h > _options.PageHeightMm - _options.MarginMm && y > _options.MarginMm)
                 {
                     x += columnWidth + _options.ColumnGapMm;
@@ -114,8 +114,8 @@ namespace Olmeca.Layout
                 }
                 if (x + w > _options.PageWidthMm - _options.MarginMm)
                     throw new InvalidOperationException(
-                        "La página " + page.Name + " no cabe en la rejilla: " +
-                        "demasiados dispositivos o demasiado grandes (" + device.Tag + ").");
+                        "Page " + page.Name + " does not fit the grid: " +
+                        "too many devices or too large (" + device.Tag + ").");
 
                 placements.Add(new Placement(device.Tag, page.Name, x, y, w, h, column));
                 columnWidth = Math.Max(columnWidth, w);
@@ -123,7 +123,7 @@ namespace Olmeca.Layout
             }
         }
 
-        /// <summary>Comprobación del layout: solapes y alineación.</summary>
+        /// <summary>Layout validation: overlaps and alignment.</summary>
         public IReadOnlyList<PlanIssue> Check(IList<Placement> placements)
         {
             var issues = new List<PlanIssue>();
@@ -131,12 +131,12 @@ namespace Olmeca.Layout
                 for (var j = i + 1; j < placements.Count; j++)
                     if (placements[i].Overlaps(placements[j]))
                         issues.Add(new PlanIssue(IssueSeverity.Error, "OLM040",
-                            "Solape en " + placements[i].PageName + ": " +
-                            placements[i].Tag + " con " + placements[j].Tag));
+                            "Overlap on " + placements[i].PageName + ": " +
+                            placements[i].Tag + " with " + placements[j].Tag));
             return issues;
         }
 
-        /// <summary>Índice de referencias cruzadas de todo el plan.</summary>
+        /// <summary>Cross-reference index for the whole plan.</summary>
         public IList<CrossReference> CrossReferences(IList<Placement> placements)
         {
             var refs = new List<CrossReference>();
@@ -146,9 +146,9 @@ namespace Olmeca.Layout
         }
 
         /// <summary>
-        /// Potenciales rectos: para cada potencial, las X de conexión de
-        /// los dispositivos que lo usan. Si un potencial salta de columna,
-        /// el backend debe poner puntos de interrupción; aquí se detecta.
+        /// Straight potentials: for each potential, the connection X values of
+        /// the devices using it. If a potential jumps columns,
+        /// the backend must place interruption points; that is detected here.
         /// </summary>
         public IDictionary<string, IList<double>> PotentialColumns(
             ProjectPlan plan, IList<Placement> placements)

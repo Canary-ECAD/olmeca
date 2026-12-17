@@ -3,9 +3,9 @@ using System.Globalization;
 namespace Olmeca
 {
     /// <summary>
-    /// Una página y sus builders. Cada builder añade dispositivos,
-    /// conexiones y una operación de macro al plan; nada de coordenadas:
-    /// el layout es del framework (Sprint 4) o de la macro (Sprint 2).
+    /// A page and its builders. Each builder adds devices,
+    /// connections and one macro operation to the plan; no coordinates:
+    /// layout belongs to the framework (Sprint 4) or to the macro (Sprint 2).
     /// </summary>
     public sealed partial class Page
     {
@@ -19,14 +19,14 @@ namespace Olmeca
         public PagePlan Plan { get; private set; }
         public string Name { get { return Plan.Name; } }
 
-        /// <summary>Dispositivo suelto, para lo que no cubre un builder.</summary>
+        /// <summary>Loose device, for whatever no builder covers.</summary>
         public Page Device(string tag, string kind, string partNumber = null)
         {
             Plan.Devices.Add(new DevicePlan(tag, kind) { PartNumber = partNumber });
             return this;
         }
 
-        /// <summary>Conexión lógica entre bornes, con potencial.</summary>
+        /// <summary>Logical connection between terminals, with a potential.</summary>
         public Page Connect(string source, string target, string potential)
         {
             Plan.Connections.Add(new ConnectionPlan(source, target, potential));
@@ -34,8 +34,8 @@ namespace Olmeca
         }
 
         /// <summary>
-        /// Acometida y distribución: interruptor general, analizador
-        /// opcional y salidas protegidas.
+        /// Incomer and distribution: main breaker, optional power
+        /// meter and protected outgoing lines.
         /// </summary>
         public Page Distribution(double amps, int lines = 1, bool powerMeter = false)
         {
@@ -60,9 +60,9 @@ namespace Olmeca
         }
 
         /// <summary>
-        /// Una salida de motor completa en una llamada: protección,
-        /// contactores según arranque, bornero de campo y motor.
-        /// La variante de macro es el índice de <see cref="StartKind"/>.
+        /// A complete motor output in one call: protection,
+        /// contactors per start type, field terminal strip and motor.
+        /// The macro variant is the <see cref="StartKind"/> index.
         /// </summary>
         public Page MotorStarter(int n, double kw, double amps,
             StartKind start = StartKind.Direct,
@@ -97,9 +97,9 @@ namespace Olmeca
                     AddContactor(p + "-KM2", kw);
                     break;
                 case StartKind.StarDelta:
-                    AddContactor(p + "-KM1", kw); // línea
-                    AddContactor(p + "-KM2", kw); // estrella
-                    AddContactor(p + "-KM3", kw); // triángulo
+                    AddContactor(p + "-KM1", kw); // line
+                    AddContactor(p + "-KM2", kw); // star
+                    AddContactor(p + "-KM3", kw); // delta
                     Add(p + "-KT1", "timer");
                     break;
                 case StartKind.Vfd:
@@ -146,9 +146,9 @@ namespace Olmeca
             {
                 case ControlKind.Plc:
                     var dout = Add(p + "-DO", "plc_do");
-                    dout.Properties["text"] = "Marcha motor " + n;
+                    dout.Properties["text"] = "Motor " + n + " run";
                     var din = Add(p + "-DI", "plc_di");
-                    din.Properties["text"] = "Fallo motor " + n;
+                    din.Properties["text"] = "Motor " + n + " fault";
                     break;
                 case ControlKind.Pushbuttons:
                     Add(p + "-S1", "pushbutton_start");

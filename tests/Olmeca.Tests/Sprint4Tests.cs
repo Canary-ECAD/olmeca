@@ -10,11 +10,11 @@ namespace Olmeca.Tests
         private static ProjectPlan Plan()
         {
             var p = new Project("SmartPanel");
-            p.Page("Alimentacion", PageRole.PowerDistribution).Distribution(amps: 63, lines: 2, powerMeter: true);
+            p.Page("Power", PageRole.PowerDistribution).Distribution(amps: 63, lines: 2, powerMeter: true);
             for (var n = 1; n <= 4; n++)
                 p.Page("Motor " + n, PageRole.MotorOutput)
                  .MotorStarter(n, kw: 5.5, amps: 11.5, start: StartKind.StarDelta);
-            p.Page("Borneros", PageRole.Terminals).Terminals("-X1", count: 24);
+            p.Page("Terminals", PageRole.Terminals).Terminals("-X1", count: 24);
             return p.EnsureValid();
         }
 
@@ -33,8 +33,8 @@ namespace Olmeca.Tests
             var placements = new LayoutEngine().Place(Plan());
             foreach (var group in placements.GroupBy(pl => new { pl.PageName, pl.Column }))
             {
-                // Anchos distintos pueden mover el eje; lo que se exige es
-                // que la columna sea una banda vertical única sin solape.
+                // Different widths can shift the axis; what is required is
+                // that the column is a single vertical band without overlap.
                 var xs = group.Select(pl => pl.X).Distinct().ToList();
                 Assert.Single(xs);
             }
@@ -65,7 +65,7 @@ namespace Olmeca.Tests
         public void OversizedPageFailsLoudly()
         {
             var p = new Project("X");
-            var page = p.Page("Grande");
+            var page = p.Page("Large");
             for (var i = 0; i < 200; i++) page.Device("-K" + i, "contactor");
             var engine = new LayoutEngine();
             Assert.Throws<System.InvalidOperationException>(() => engine.Place(p.BuildPlan()));

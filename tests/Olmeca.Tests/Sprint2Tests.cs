@@ -11,7 +11,7 @@ namespace Olmeca.Tests
         private static ProjectPlan Plan()
         {
             var p = new Project("SmartPanel");
-            p.Page("Alimentacion", PageRole.PowerDistribution).Distribution(amps: 63);
+            p.Page("Power", PageRole.PowerDistribution).Distribution(amps: 63);
             p.Page("Motor 1", PageRole.MotorOutput).MotorStarter(1, kw: 5.5, amps: 11.5, start: StartKind.StarDelta);
             p.Page("Motor 2", PageRole.MotorOutput).MotorStarter(2, kw: 7.5, amps: 15.2, start: StartKind.Vfd);
             return p.EnsureValid();
@@ -53,7 +53,7 @@ namespace Olmeca.Tests
         public void UnknownBuilderFailsLoudly()
         {
             var plan = Plan();
-            plan.Pages[0].Operations.Add(new OperationPlan(OperationKind.InsertWindowMacro, "NoExiste", 0));
+            plan.Pages[0].Operations.Add(new OperationPlan(OperationKind.InsertWindowMacro, "DoesNotExist", 0));
             Assert.Throws<System.InvalidOperationException>(
                 () => new MacroPlanExecutor().Execute(plan, new InMemoryMacroHost(), dryRun: true));
         }
