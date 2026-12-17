@@ -67,8 +67,8 @@ prints the macro insertions a real run would perform.
 
 A symbol-by-symbol layout engine (grid columns, no overlaps, straight
 potentials, cross-references) is included as a checkable placement plan;
-its `Function.Create` backend is roadmap Sprint 12, gated on macros
-falling short in real use.
+its `Function.Create` backend (roadmap Sprint 12) is implemented as an
+alternative executor over the same plan, unverified against real EPLAN.
 
 ## Repository layout
 
@@ -77,7 +77,7 @@ falling short in real use.
 | `src/Olmeca` | `netstandard2.0`, C# 7.3 | Core: `Project`, `Page`, builders, plan types, `Check()`, macro catalog + executor, layout engine |
 | `src/Olmeca.Eplan2026` | `netstandard2.0` | Stable adapter (EPLAN 2026, .NET Framework 4.8, `Eplan.EplApi.*u.dll`). Real host behind `EPLAN_2026_REAL` |
 | `src/Olmeca.Eplan2027` | `net8.0` | EPLAN 2027 adapter (.NET 8, `Eplan.EplApi.*Netu.dll`), same core |
-| `tests/Olmeca.Tests` | `net8.0`, xUnit | 25 tests, one file per sprint, no EPLAN required |
+| `tests/Olmeca.Tests` | `net8.0`, xUnit | 74 tests, one file per sprint, no EPLAN required |
 | `examples/SmartPanel` | `net8.0` | The panel above; prints plan counts and `dry_run` actions |
 
 `ROADMAP.md` is the sprint plan with decisions, status and agent prompts.
@@ -85,25 +85,40 @@ falling short in real use.
 
 ## Status — honest version
 
-Sprints 1–5 are implemented in code (core, macro backend, PLC/terminal
-builders, layout engine, 2027 adapter; 25 tests; runnable example).
+All thirteen roadmap sprints have been taken as far as they can go
+without a real EPLAN install (2026-12-17 run): core, macro backend,
+PLC/terminal builders, layout engine, symbol-by-symbol backend, parts
+catalog, host API for script hosts, preflight checks, macro contract +
+validator, and both adapters. **It compiles**: `dotnet build Olmeca.sln
+-c Release` is green with 0 warnings on .NET SDK 8, the SmartPanel
+example runs (8 pages, 85 devices, 42 connections, 11 dry-run macro
+insertions), and all 74 xUnit tests pass. (In the dev pod the tests were
+executed through a reflection runner because vstest's testhost would not
+connect there; the GitHub CI workflow still needs the author to add
+`.github/workflows/ci.yml` by hand — the pushing integration has no
+workflows permission — and CI remains the canonical test run.)
+
 What that does **not** mean yet:
 
-- **Not compiled yet.** The development environment had no usable .NET
-  SDK; the first real compile is the GitHub CI run (build + tests +
-  example on every push), pending the workflow file being added.
-  Roadmap Sprint 6 owns the fixes.
 - **Not verified against real EPLAN**, 2026 or 2027. Insert signatures
-  are verified against the scraped 2026 documentation. The real 2026
-  host compiles only behind `EPLAN_2026_REAL` with the EPLAN Bin DLLs
-  (not in this repo) and throws rather than inventing sheet formats or
-  title blocks. Roadmap Sprint 8 is the scratch-project proof.
+  are verified against the scraped 2026 documentation. The real hosts
+  compile only behind `EPLAN_2026_REAL` / `EPLAN_2027_REAL` with the
+  EPLAN Bin DLLs (not in this repo). `docs/EPLAN2026-PROOF.md` and
+  `docs/EPLAN2027.md` are the ready-to-run scratch-project procedures.
 - **The macro project does not exist yet.** The default catalog points at
   `$(MD_MACROS)\Olmeca\DISTRIBUTION.emp`, `MOTOR_STARTER.ema`,
-  `PLC_IO.ema`, `TERMINALS.ema`, `SIGNALLING.ems` — a naming contract
-  with variant semantics recorded in the roadmap. Roadmap Sprint 7
-  builds those macros; the catalog is replaceable data, so your own
-  macros can be mapped instead.
+  `PLC_IO.ema`, `TERMINALS.ema`, `SIGNALLING.ems`. The contract is now
+  executable (`MacroContract` manifest + on-disk validator) and
+  `docs/MACROS.md` is the step-by-step authoring guide, but the macros
+  themselves are authored in EPLAN, by hand.
+- **Consumers are integrated on the Olmeca side only.** The host API
+  (dry-run report, approval-bound execution) and preflight checks exist
+  with tests; `docs/INTEGRATION-ECPLAN-MCP.md` and
+  `docs/INTEGRATION-BOCHICA.md` describe the changes needed in those
+  repos, which have not been applied there.
+- **Parts data is placeholder.** `PartsCatalog.Default()` maps device
+  kinds to `PLACEHOLDER-…` numbers, never real manufacturer references;
+  article assignment inside EPLAN is unverified (`docs/PARTS-CATALOG.md`).
 
 EPLAN 2026 is the stable target; the core is runtime-independent so 2027
 is an adapter change, not a rewrite.
