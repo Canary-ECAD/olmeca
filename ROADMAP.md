@@ -45,13 +45,34 @@ author's; if a task needs one, stop and ask with a recommendation.
 > example strings — is in English from now on, even when the conversation
 > with the author is in Spanish.
 
+> **Full run 2026-12-17: every sprint taken to the EPLAN door.** The
+> author asked for all sprints finished. Sprints 1–6 are verified in the
+> dev pod: .NET SDK 8 installed there, `dotnet build Olmeca.sln -c
+> Release` green with 0 warnings, SmartPanel example runs (8 pages, 85
+> devices, 42 connections, 11 dry-run insertions), and all 74 xUnit
+> tests pass (executed via a reflection runner because vstest's testhost
+> would not connect in the pod; the CI workflow file still needs the
+> author to add it by hand and CI remains the canonical run). Three real
+> bugs were found and fixed by that first compile/test cycle: two broken
+> string literals in `Check()`, the shared `-XPLC` strip flagged as a
+> duplicate tag across pages, and parts-catalog boundary resolution
+> picking the larger frame. Sprints 7–13 are implemented and tested on
+> the Olmeca side — macro contract + validator + authoring guide,
+> scratch-proof procedures, host API with approval-bound execution,
+> parts catalog with placeholder data, Bochica preflight, symbol-by-
+> symbol backend, real 2027 host behind its symbol — and each stops
+> exactly where real EPLAN or the author's machine begins, marked as
+> such below. Nothing has run against real EPLAN, 2026 or 2027, and the
+> macro files still do not exist.
+
 > **Sprints 1–5 implemented in code (2026-12-17), none verified live yet.**
 > Core, macro backend, PLC/terminal builders, layout engine and the 2027
 > adapter exist as code with 25 xUnit tests and a runnable example. The
-> code has **not compiled yet**: the development environment had no usable
-> .NET SDK, so the first real compile is the GitHub CI run, which is
-> waiting on the author adding `.github/workflows/ci.yml` by hand (the
-> integration that pushes code has no workflows permission). Nothing has
+> code had not compiled when this block was written; the full run later
+> the same day compiled and tested it in the dev pod (block above). The
+> GitHub CI run is still waiting on the author adding
+> `.github/workflows/ci.yml` by hand (the integration that pushes code
+> has no workflows permission). Nothing has
 > run against real EPLAN, 2026 or 2027. The macro catalog points at
 > `$(MD_MACROS)\Olmeca\*.ema|emp|ems` files that do not exist yet — they
 > are a contract, not a deliverable. Sprints 6–8 exist to close exactly
@@ -73,19 +94,19 @@ author's; if a task needs one, stop and ask with a recommendation.
 
 | # | Sprint | Phase | Status |
 |---|---|---|---|
-| 1 | Core skeleton and checkable plan, no EPLAN | A · Core | Code done 2026-12-17, compile pending CI |
-| 2 | Macro backend and EPLAN 2026 adapter | B · Backends | Code done 2026-12-17, not verified live |
-| 3 | PLC I/O, terminals, signalling, selector | A · Core | Code done 2026-12-17, compile pending CI |
-| 4 | Symbol-by-symbol layout engine | B · Backends | Code done 2026-12-17, compile pending CI |
-| 5 | EPLAN 2027 adapter on the same core | B · Backends | Code done 2026-12-17, not verified live |
-| 6 | First CI compile and fixes | C · Verification | Next; blocked on author adding the workflow |
-| 7 | Olmeca macro project with variants | C · Verification | Not started |
-| 8 | Real EPLAN 2026 scratch-project proof | C · Verification | Not started |
-| 9 | eplan-mcp script-host integration | D · Consumers | Not started |
-| 10 | Parts catalog: device kind → article | D · Consumers | Not started |
-| 11 | Bochica integration | D · Consumers | Not started |
-| 12 | Symbol-by-symbol backend (`Function.Create`) | E · Depth | Not started; only if macros fall short |
-| 13 | Real EPLAN 2027 validation | E · Depth | Not started |
+| 1 | Core skeleton and checkable plan, no EPLAN | A · Core | Done and verified 2026-12-17 (build + tests green in pod) |
+| 2 | Macro backend and EPLAN 2026 adapter | B · Backends | Code done and compiling 2026-12-17, not verified live |
+| 3 | PLC I/O, terminals, signalling, selector | A · Core | Done and verified 2026-12-17 (build + tests green in pod) |
+| 4 | Symbol-by-symbol layout engine | B · Backends | Done and verified 2026-12-17 (build + tests green in pod) |
+| 5 | EPLAN 2027 adapter on the same core | B · Backends | Code done and compiling 2026-12-17, not verified live |
+| 6 | First CI compile and fixes | C · Verification | Compile/test verified in pod 2026-12-17; CI workflow file still author's to add |
+| 7 | Olmeca macro project with variants | C · Verification | Contract + validator + guide done 2026-12-17; macros themselves need EPLAN |
+| 8 | Real EPLAN 2026 scratch-project proof | C · Verification | Procedure + harness ready 2026-12-17; proof needs author's EPLAN |
+| 9 | eplan-mcp script-host integration | D · Consumers | Olmeca-side host API done/tested 2026-12-17; eplan-mcp change described, not applied |
+| 10 | Parts catalog: device kind → article | D · Consumers | Catalog/resolution/tests done 2026-12-17; EPLAN assignment unverified |
+| 11 | Bochica integration | D · Consumers | Preflight + integration doc done 2026-12-17; Bochica change not applied |
+| 12 | Symbol-by-symbol backend (`Function.Create`) | E · Depth | Backend implemented/tested 2026-12-17 at author's request; live proof pending |
+| 13 | Real EPLAN 2027 validation | E · Depth | Real host implemented behind symbol 2026-12-17; live validation pending |
 
 ## Decisions
 
@@ -190,10 +211,10 @@ library for its schematic-generation feature. Both are Sprints 9 and 11.
 
 ## Risks and known unknowns
 
-- **It has never compiled.** Written carefully (C# 7.3 in the core, no
-  modern syntax there), but the first CI run may still find detail errors.
-  Sprint 6 owns this; until it closes, every "done" below means "code
-  written".
+- **CI has never run.** The code compiled and its 74 tests passed in the
+  dev pod (2026-12-17), but vstest's testhost would not connect there, so
+  tests ran through a reflection runner. The first real CI run (author
+  adds the workflow) is still the canonical verdict.
 - **Nothing verified against real EPLAN.** Insert signatures are verified
   against the scraped 2026 documentation (`Api/Asm/Insert`), not against a
   running EPLAN. Page creation is deliberately not invented: the 2026
@@ -241,8 +262,8 @@ library for its schematic-generation feature. Both are Sprints 9 and 11.
 
 ## Sprint 1 · Core skeleton and checkable plan, no EPLAN
 
-**Status:** code done (2026-12-17). Compile and test run pending CI
-(Sprint 6).
+**Status:** done and verified (2026-12-17): builds and its tests pass in
+the dev pod (Sprint 6). CI run still pending the author's workflow file.
 
 ### Goal
 
@@ -308,7 +329,8 @@ plumbing, it is not.
 - [x] Example program: incomer + 4 motor outputs (all four start kinds)
   in a loop; 7 xUnit tests (`Sprint1Tests`) covering plan shape, variant
   mapping, star-delta device set, and the error codes above
-- [ ] Compile + tests green in CI (Sprint 6 owns this)
+- [x] Compile + tests green (verified in dev pod 2026-12-17, Sprint 6;
+  CI run pending author's workflow file)
 
 ### Out of scope
 
@@ -430,7 +452,8 @@ so tests run without EPLAN.
 
 ## Sprint 3 · PLC I/O, terminals, signalling, selector
 
-**Status:** code done (2026-12-17). Compile pending CI (Sprint 6).
+**Status:** done and verified (2026-12-17): builds and its tests pass in
+the dev pod (Sprint 6).
 
 ### Goal
 
@@ -477,7 +500,7 @@ comes out of a program under 30 lines.
 - [x] 6 xUnit tests (`Sprint3Tests`): channels created, duplicate address
   and terminal errors, numbering from `start`, selector/signalling device
   set, fuses+thermal variant
-- [ ] Compile + tests green in CI (Sprint 6)
+- [x] Compile + tests green (verified in dev pod 2026-12-17, Sprint 6)
 
 ### Out of scope
 
@@ -507,8 +530,8 @@ comes out of a program under 30 lines.
 
 ## Sprint 4 · Symbol-by-symbol layout engine
 
-**Status:** code done (2026-12-17) as a placement plan. Compile pending
-CI. The backend that turns placements into `Function.Create` calls is
+**Status:** done and verified (2026-12-17) as a placement plan: builds
+and its tests pass in the dev pod. The backend that turns placements into `Function.Create` calls is
 Sprint 12 and starts only if macros fall short in real use.
 
 ### Goal
@@ -551,7 +574,7 @@ backend must not be built.
 - [x] 5 xUnit tests (`Sprint4Tests`): no overlaps on the full example,
   one vertical band per column, cross-references cover every device,
   potentials tracked (L1, PE), oversized page fails loudly
-- [ ] Compile + tests green in CI (Sprint 6)
+- [x] Compile + tests green (verified in dev pod 2026-12-17, Sprint 6)
 
 ### Out of scope
 
@@ -612,7 +635,7 @@ not (the whole API surface Olmeca uses).
 - [x] 2 xUnit tests (`Sprint5Tests`): adapter facts differ from 2026 where
   they must; the Sprint 3 example plan executes through the 2027 executor
   against the in-memory host with no core changes
-- [ ] Compile + tests green in CI (Sprint 6); live 2027 proof is Sprint 13
+- [x] Compile + tests green (verified in dev pod 2026-12-17, Sprint 6); live 2027 proof is Sprint 13
 
 ### Out of scope
 
@@ -639,7 +662,9 @@ not (the whole API surface Olmeca uses).
 
 ## Sprint 6 · First CI compile and fixes
 
-**Status:** next. Blocked on the author adding
+**Status:** compile/test half done in the dev pod (2026-12-17, see Status
+block: build green 0 warnings, example runs, 74/74 tests pass via
+reflection runner, three real bugs fixed). Still blocked on the author adding
 `.github/workflows/ci.yml` by hand — the integration that pushes code to
 this repo has no workflows permission (403), by design. The workflow
 content is ready: checkout, setup-dotnet 8.0.x, `dotnet build Olmeca.sln
@@ -708,7 +733,9 @@ open, with the roadmap updated to match reality.
 
 ## Sprint 7 · Olmeca macro project with variants
 
-**Status:** not started. Needs the author's EPLAN 2026 machine; macros are
+**Status:** contract side done (2026-12-17): `MacroContract` manifest +
+on-disk validator with tests, `docs/MACROS.md` authoring guide. The
+macros themselves need the author's EPLAN 2026 machine; macros are
 authored in EPLAN, not in code.
 
 ### Goal
@@ -778,8 +805,9 @@ This is the sprint where assumed variant semantics meet EPLAN reality.
 
 ## Sprint 8 · Real EPLAN 2026 scratch-project proof
 
-**Status:** not started. Depends on Sprints 6 (compiles) and 7 (macros
-exist). Needs the author's EPLAN 2026 machine.
+**Status:** procedure ready (2026-12-17): `docs/EPLAN2026-PROOF.md` +
+`examples/SmartPanelProof` harness. The proof itself needs the author's
+EPLAN 2026 machine and Sprint 7's macros.
 
 ### Goal
 
@@ -854,8 +882,10 @@ not duplicate, and every surprise reality produces is recorded and fixed.
 
 ## Sprint 9 · eplan-mcp script-host integration
 
-**Status:** not started. Depends on Sprint 8 (proven generation) — do not
-integrate an unproven backend into the tool the author uses daily.
+**Status:** Olmeca side done (2026-12-17): `HostApi` dry-run report +
+approval-bound execution with tests, `docs/INTEGRATION-ECPLAN-MCP.md`
+based on the real eplan-mcp code. The eplan-mcp-side change is described
+there, not applied; live flow still depends on Sprint 8.
 
 ### Goal
 
@@ -924,8 +954,10 @@ executor report, the existing write gate approves, execution inserts.
 
 ## Sprint 10 · Parts catalog: device kind → article
 
-**Status:** not started. Depends on Sprint 8 (macros insert correctly);
-article assignment on top of broken insertion helps nobody.
+**Status:** catalog side done (2026-12-17): `PartsCatalog` with range
+exact resolution, file format, `OLM050` no-match warning, placeholder
+seed data and tests; `docs/PARTS-CATALOG.md`. Article assignment inside
+EPLAN remains unverified (Sprint 8 territory).
 
 ### Goal
 
@@ -994,8 +1026,9 @@ typed afterwards.
 
 ## Sprint 11 · Bochica integration
 
-**Status:** not started. Depends on Sprints 8–9 (proven generation, proven
-agent flow). Bochica is the author's Windows desktop app for working with
+**Status:** Olmeca side done (2026-12-17): `Preflight` macro-presence
+checks with tests, `docs/INTEGRATION-BOCHICA.md` based on the real
+Bochica code. The Bochica-side change is described, not applied. Bochica is the author's Windows desktop app for working with
 EPLAN Electric P8 through an AI agent.
 
 ### Goal
@@ -1056,10 +1089,12 @@ generator Decision 9 promises them.
 
 ## Sprint 12 · Symbol-by-symbol backend (`Function.Create`)
 
-**Status:** not started, and gated: it starts only if real use in
-Sprints 8–11 shows the macro backend falling short (panels that macros
-cannot express, variant explosion, per-client geometry). If macros are
-enough, this sprint stays parked and that is a success, not a failure.
+**Status:** backend implemented and tested (2026-12-17) at the author's
+explicit request to finish all sprints, gate notwithstanding:
+`SymbolBackend` (symbol catalog contract, `ISymbolHost`, executor with
+dry-run/idempotence/connection-alignment checks, in-memory host, tests).
+Live `Function.Create` proof in a scratch project is still pending; the
+macro backend remains the primary route.
 
 ### Goal
 
@@ -1131,8 +1166,10 @@ cross-references — generation without a macro project.
 
 ## Sprint 13 · Real EPLAN 2027 validation
 
-**Status:** not started. Depends on Sprint 8 (2026 proven) and an EPLAN
-2027 install on the author's machine.
+**Status:** host implemented (2026-12-17) behind `EPLAN_2027_REAL`
+mirroring 2026, `docs/EPLAN2027.md` procedure ready. Live validation
+depends on Sprint 8 (2026 proven) and an EPLAN 2027 install on the
+author's machine.
 
 ### Goal
 
