@@ -23,5 +23,5 @@ p.Page("Terminals", PageRole.Terminals).Terminals("-X1", count: 24).Terminals("-
 
 var plan = p.EnsureValid();
 var dry = new MacroPlanExecutor().Execute(plan, null, dryRun: true);
-Console.WriteLine($"paginas={plan.Pages.Count} dispositivos={plan.DeviceCount} conexiones={plan.ConnectionCount}");
+Console.WriteLine($"pages={plan.Pages.Count} devices={plan.DeviceCount} connections={plan.ConnectionCount}");
 foreach (var action in dry.Actions) Console.WriteLine("  dry_run: " + action);
