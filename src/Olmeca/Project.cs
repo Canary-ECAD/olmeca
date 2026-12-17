@@ -57,14 +57,32 @@ namespace Olmeca
 
             var pageNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var tagKinds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var page in plan.Pages)
             {
                 if (!pageNames.Add(page.Name))
                     issues.Add(Err("OLM003", "Duplicate page: " + page.Name));
+                var pageTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var device in page.Devices)
                 {
-                    if (!tags.Add(device.Tag))
-                        issues.Add(Err("OLM004", "Duplicate tag: " + device.Tag));
+                    if (!pageTags.Add(device.Tag))
+                        issues.Add(Err("OLM004", "Duplicate tag on page " + page.Name + ": " + device.Tag));
+                    // The same tag with the same kind on several pages is one
+                    // shared device (e.g. the -XPLC strip referenced from the
+                    // PLC page and the door page), as in EPLAN itself. The
+                    // same tag claiming two kinds is a real duplicate.
+                    string kind;
+                    if (tagKinds.TryGetValue(device.Tag, out kind))
+                    {
+                        if (!string.Equals(kind, device.Kind, StringComparison.OrdinalIgnoreCase))
+                            issues.Add(Err("OLM004", "Duplicate tag: " + device.Tag +
+                                " (" + kind + " vs " + device.Kind + ")"));
+                    }
+                    else
+                    {
+                        tagKinds[device.Tag] = device.Kind;
+                        tags.Add(device.Tag);
+                    }
                     CheckDevice(device, issues);
                 }
             }
@@ -122,7 +140,7 @@ namespace Olmeca
                     {
                         var ratio = setting / rated;
                         if (ratio < 0.8 || ratio > 1.25)
-                            issues.Add(Err("OLM020", device.Tag +  : protection setting " +
+                            issues.Add(Err("OLM020", device.Tag + ": protection setting " +
                                 Fmt(setting) + " A inconsistent with rated current " + Fmt(rated) + " A."));
                     }
                     double cable, amps;
@@ -131,7 +149,7 @@ namespace Olmeca
                     {
                         var min = MinCableMm2(amps);
                         if (cable < min)
-                            issues.Add(Err("OLM021", device.Tag +  : cable " + Fmt(cable) +
+                            issues.Add(Err("OLM021", device.Tag + ": cable " + Fmt(cable) +
                                 " mm2 is undersized for " + Fmt(amps) + " A (guideline minimum " + Fmt(min) + " mm2)."));
                     }
                 }
